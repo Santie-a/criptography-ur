@@ -1,0 +1,394 @@
+% Guía de la presentación: introducción con diapositivas y demostración en vivo (20 minutos, 4 personas).
+% Compilar con: latexmk -pdf guia-presentacion.tex
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2cm,top=1.8cm]{geometry}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+
+\definecolor{ur}{HTML}{8B1E2D}
+\definecolor{azul}{HTML}{2F5D8A}
+\definecolor{suave}{HTML}{F4F1F1}
+\definecolor{gris}{HTML}{55565B}
+\definecolor{tinta}{HTML}{3B3B44}
+\definecolor{verde}{HTML}{2E6B57}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlist{itemsep=1pt,topsep=2pt,leftmargin=16pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.2}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gris}Guía de la presentación · minichain}
+\fancyhead[R]{\small\color{gris}Introducción a la criptografía · 2026-II}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Elementos de la interfaz: lo que se ve escrito en pantalla.
+\newcommand{\ui}[1]{\textsf{\textbf{#1}}}
+\newcommand{\ruta}[1]{\textsf{#1}}
+
+% Un paso de la demostración.
+\newtcolorbox{paso}[3]{%
+  enhanced, colback=white, colframe=#3, boxrule=0.6pt, arc=0pt,
+  left=8pt, right=8pt, top=4pt, bottom=6pt,
+  title={\textbf{#1}\hfill\textsf{#2}}, coltitle=white, colbacktitle=#3,
+  fonttitle=\normalsize}
+\newcommand{\hacer}{\par\smallskip\textcolor{ur}{\textsf{\textbf{HACER}}}\par\vspace{-2pt}}
+\newcommand{\decir}{\par\smallskip\textcolor{azul}{\textsf{\textbf{DECIR}}}\par\vspace{-2pt}}
+\newcommand{\idea}{\par\smallskip\textcolor{tinta}{\textsf{\textbf{IDEA}}}\par\vspace{-2pt}}
+\newcommand{\porque}{\par\smallskip\textcolor{gris}{\textsf{\textbf{POR QUÉ}}}\par\vspace{-2pt}}
+\newcommand{\frase}[1]{\begin{itemize}[label={}, leftmargin=10pt]\item\itshape «#1»\end{itemize}}
+
+\begin{document}
+
+{\LARGE\bfseries Guía de la presentación}\par
+\vspace{2pt}
+{\large\color{gris} Ataque blockchain por nonce repetido · 20 minutos · 4 personas}\par
+\vspace{6pt}
+
+\begin{tcolorbox}[colback=suave, colframe=suave, arc=0pt, left=8pt, right=8pt]
+\textbf{La idea en una frase.} Las diapositivas explican la teoría; la demostración la \emph{prueba} en vivo. Primero se muestra que la cadena no se deja alterar, y después que, aun así, a Bob le roban todo, porque el problema no está en la cadena sino en cómo su billetera genera el nonce.
+\end{tcolorbox}
+
+\section*{Cómo está dividido}
+
+\begin{tabularx}{\linewidth}{@{}p{1.7cm} p{2.4cm} L p{4.4cm}@{}}
+\toprule
+\textbf{Persona} & \textbf{Minutos} & \textbf{Qué presenta} & \textbf{Nombre} \\
+\midrule
+Persona 1 & 0:00 – 5:00 & Diapositivas: portada y 01 a 04 (el problema, la matemática y el diseño) & \rule{4cm}{0.4pt} \\
+Persona 2 & 5:00 – 10:00 & Diapositivas: 05 a 10 (el ataque, la probabilidad, el resultado y la defensa) & \rule{4cm}{0.4pt} \\
+Persona 3 & 10:00 – 15:00 & Demostración, parte 1: la aplicación y por qué la cadena no se deja alterar & \rule{4cm}{0.4pt} \\
+Persona 4 & 15:00 – 20:00 & Demostración, parte 2: el ataque, la defensa y la diapositiva de conclusión & \rule{4cm}{0.4pt} \\
+\bottomrule
+\end{tabularx}
+
+\textbf{Las frases no se leen.} Cada diapositiva y cada paso traen la idea principal y una frase de ejemplo. Digan la idea con sus palabras; la frase está para ayudar a recordarla.
+
+\textbf{En la demostración, quien habla no maneja el PC.} En la parte 1 la Persona 3 habla y la Persona 4 hace los clics; en la parte 2 se cambian. Así no hay silencios mientras alguien busca un botón.
+
+%=====================================================================
+\section*{Preparación (antes de empezar)}
+
+\textbf{El día anterior}
+\begin{itemize}
+  \item Entrar al panel de Supabase y comprobar que el proyecto \texttt{minichain} no esté pausado (se pausa tras una semana sin uso).
+  \item Ensayar la presentación completa al menos una vez, los cuatro y con los tiempos: los cambios de persona son donde más se pierde tiempo.
+\end{itemize}
+
+\textbf{15 minutos antes}
+\begin{enumerate}
+  \item \textbf{Despertar el servidor.} Abrir \texttt{minichain-gacp.onrender.com} en el PC. La primera carga puede tardar cerca de un minuto: el plan gratuito se duerme tras 15 minutos sin visitas. No cerrar la pestaña después.
+  \item \textbf{Entrar como administrador.} \ui{Administrar} (arriba a la derecha) → pegar el token. El token está en Render → servicio \texttt{minichain-gacp} → \ruta{Environment} → \texttt{MINICHAIN\_ADMIN\_TOKEN} (ícono del ojo). Debe aparecer \ui{Administrador}.
+  \item \textbf{Revisar el escenario.} \ui{Escenario}: semilla \textbf{2026}, Bob con \textbf{RNG defectuoso}, entropía \textbf{3}; en \ruta{Red en vivo}, minado automático \textbf{cada 20 s}.
+  \item \textbf{Dejar la red limpia.} Marcar \ui{Eliminar también las billeteras de dispositivos} y pulsar \ui{Regenerar}. Borra las billeteras de prueba anteriores.
+  \item \textbf{Crear las dos billeteras, después de regenerar.} Las personas 3 y 4 abren la URL en su celular → \ui{Mi billetera} → cada una escribe su nombre → \ui{Crear billetera}. Cada una recibe 25 monedas de bienvenida, que se confirman en menos de 20 segundos. Si un celular dice «El administrador eliminó esta billetera», pulsar \ui{Olvidar y crear otra} y crearla de nuevo.
+  \item \textbf{Tener las diapositivas listas} en el mismo PC o en otro, para pasar de la diapositiva 10 al navegador sin buscar ventanas.
+  \item \textbf{Ajustar la pantalla del PC.} Tema claro (se ve mejor en proyector), zoom del navegador entre 125\,\% y 150\,\%, y dejar abierta la página \ui{Resumen}.
+  \item \textbf{Comprobar:} en \ui{Billeteras} aparecen las dos billeteras con 25 monedas, la barra de estado dice \ui{Conectado} y en el \ui{Resumen} se ve la alerta roja de la clave de Bob.
+\end{enumerate}
+
+\textbf{No tocar después de esto:} \ui{Regenerar} borra lo que hayan hecho. Solo se vuelve a usar, opcionalmente, en el último paso.
+
+%=====================================================================
+\newpage
+\section*{Introducción con diapositivas}
+\textsf{Personas 1 y 2 · 0:00 – 10:00}
+
+El hilo de la introducción: \emph{la cadena es pública y la firma ECDSA es segura, pero si una billetera repite un número secreto, cualquiera puede calcular su clave}. Las diapositivas 07 y 09 muestran resultados que después se ven en la demostración: preséntenlas como un adelanto («en unos minutos lo van a ver pasar en vivo»).
+
+\subsection*{Persona 1 · El problema, la matemática y el diseño}
+\textsf{0:00 – 5:00}
+
+\begin{paso}{Portada}{0:00 – 0:30}{tinta}
+\idea
+Presentar al grupo y el tema. Anunciar las tres partes: la matemática, el ataque y la demostración en vivo.
+\decir
+\frase{Vamos a mostrar cómo una firma digital que es matemáticamente segura puede entregarle la clave privada a cualquiera, solo por un error al generar un número. Primero la matemática, después el ataque, y al final lo van a ver pasar en vivo.}
+\end{paso}
+
+\begin{paso}{01 · El problema}{0:30 – 1:30}{tinta}
+\idea
+\begin{itemize}
+  \item En una blockchain no hay contraseñas: quien tiene la clave privada es dueño del dinero, y todo (transacciones y firmas) es público.
+  \item Cada firma ECDSA necesita un número secreto de un solo uso, el nonce $k$.
+  \item Con una firma hay una ecuación y dos incógnitas ($k$ y $d$): no se puede resolver. Si se repite $k$, hay dos ecuaciones con las mismas dos incógnitas: se resuelve.
+\end{itemize}
+\decir
+\frase{Una firma sola no revela nada. El problema aparece si se repite el nonce: ahí pasamos de una ecuación a dos, y la clave privada sale despejando.}
+\end{paso}
+
+\begin{paso}{02 · Capas matemáticas de ECDSA}{1:30 – 2:45}{tinta}
+\idea
+\begin{itemize}
+  \item \textbf{Aritmética modular:} dividir módulo $n$ es multiplicar por el inverso, que se calcula con el algoritmo de Euclides extendido.
+  \item \textbf{Curva secp256k1} ($y^2 = x^3 + 7 \bmod p$), la de Bitcoin: los puntos se suman. Calcular $Q = d \cdot G$ es fácil; recuperar $d$ a partir de $Q$ es el logaritmo discreto, inviable con 256 bits. Por eso $d$ es privada y $Q$ pública.
+  \item \textbf{Firma:} $r$ es la coordenada $x$ de $k \cdot G$, y $s = k^{-1}(z + r\,d) \bmod n$, donde $z$ es el hash del mensaje.
+\end{itemize}
+\decir
+\frase{Toda la seguridad depende de que nadie pueda deshacer la multiplicación $d \cdot G$. Pero fíjense en la fórmula de $s$: además de la clave $d$, tiene otro secreto, el nonce $k$.}
+\end{paso}
+
+\begin{paso}{03 · Álgebra del ataque}{2:45 – 4:00}{tinta}
+\idea
+\begin{itemize}
+  \item Dos firmas con el mismo $k$ tienen el mismo $r$: el atacante lo ve en la cadena.
+  \item Restando las dos ecuaciones se cancela $r\,d$: $(s_1 - s_2)\,k = z_1 - z_2$, y sale $k$.
+  \item Con $k$, cualquiera de las dos ecuaciones da $d$.
+\end{itemize}
+\decir
+\frase{Son solo restas, multiplicaciones e inversos modulares: con números reales de 77 cifras, la computadora lo hace en milisegundos. Y con $d$, el atacante firma transacciones que el validador no puede distinguir de las del dueño.}
+\end{paso}
+
+\begin{paso}{04 · Diseño del sistema}{4:00 – 5:00}{tinta}
+\idea
+\begin{itemize}
+  \item Construimos \emph{minichain}: una blockchain en Python con ECDSA escrita desde cero y comprobada contra una biblioteca estándar.
+  \item Está en capas: aritmética, curva, firma, datos, cadena, experimento. El ataque está arriba y solo usa lo público.
+  \item Cada billetera tiene su propia forma de generar el nonce: eso nos deja cambiar una sola pieza y comparar.
+\end{itemize}
+\decir
+\frase{Lo importante del diseño es que el atacante no tiene privilegios: solo lee la cadena, como cualquiera. Y que la forma de generar el nonce es intercambiable, para comparar el ataque con la defensa.}
+Al terminar: \frase{Ahora [Persona 2] les cuenta cómo hicimos el ataque.}
+\end{paso}
+
+\newpage
+\subsection*{Persona 2 · El ataque, la probabilidad y la defensa}
+\textsf{5:00 – 10:00}
+
+\begin{paso}{05 · Flujo del ataque en cinco pasos}{5:00 – 5:45}{verde}
+\idea
+\begin{itemize}
+  \item Cinco billeteras: Alice (RFC 6979), Carol (aleatorio del sistema), Bob (generador débil de 3 bits), Minera y Mallory, la atacante, sin fondos.
+  \item Mallory lee las firmas públicas, busca pares con la misma clave y el mismo $r$, recupera $d$ y vacía el saldo de Bob.
+\end{itemize}
+\decir
+\frase{Mallory no hackea nada. No entra a ningún computador ni intercepta mensajes: solo descarga la cadena, que es pública, y hace cuentas.}
+\end{paso}
+
+\begin{paso}{06 · Entropía contra probabilidad de colisión}{5:45 – 6:45}{verde}
+\idea
+\begin{itemize}
+  \item Es el problema del cumpleaños: con pocos valores posibles, alguno se repite antes de lo que uno cree.
+  \item Bob tiene 3 bits (8 valores) y firma 10 veces: la repetición es segura por el principio del palomar. Se esperan 5{,}63 pares repetidos.
+  \item Aun con 8 bits queda un 16\,\% de riesgo. Solo un nonce de 256 bits uniforme lo hace despreciable.
+\end{itemize}
+\decir
+\frase{No basta con que el generador parezca aleatorio: tiene que tener toda su entropía. Con un generador mal inicializado, unas pocas firmas son suficientes.}
+\end{paso}
+
+\begin{paso}{07 · Resultado en minichain}{6:45 – 7:30}{verde}
+\idea
+\begin{itemize}
+  \item Mallory recolectó 20 firmas y encontró 5 pares con $r$ repetido, muy cerca de los 5{,}63 esperados.
+  \item Recuperó la clave de Bob y le transfirió sus 935 monedas.
+  \item El validador revisó los 7 bloques y la cadena sigue siendo válida.
+\end{itemize}
+\decir
+\frase{El robo pasa todas las validaciones, porque la firma está hecha con la clave verdadera. En unos minutos lo van a ver pasar en vivo.}
+\end{paso}
+
+\begin{paso}{08 · Defensa determinista con RFC 6979}{7:30 – 8:30}{verde}
+\idea
+\begin{itemize}
+  \item RFC 6979 calcula $k$ a partir de la clave privada y del mensaje (HMAC-DRBG): ya no depende del generador aleatorio.
+  \item Mensajes distintos dan nonces distintos e impredecibles. El mismo mensaje da la misma firma, que no sirve para el ataque.
+  \item Con la misma simulación: 20 firmas, 20 valores de $r$ distintos, 0 claves recuperadas.
+\end{itemize}
+\decir
+\frase{La defensa no cambia ECDSA: cambia de dónde sale el nonce. Y una advertencia: si un nonce ya se repitió, la clave ya está expuesta; hay que mover los fondos a una clave nueva.}
+\end{paso}
+
+\begin{paso}{09 · Matriz de manipulaciones}{8:30 – 9:15}{verde}
+\idea
+\begin{itemize}
+  \item Cambiar un monto, re-minar un bloque, bajar la dificultad, gastar de más o duplicar una transacción: el validador lo detecta todo.
+  \item La única fila que no detecta es firmar con la clave robada.
+\end{itemize}
+\decir
+\frase{La cadena protege la historia, pero no puede proteger la clave. Si la clave se filtra, para la cadena el ladrón es el dueño.}
+\end{paso}
+
+\begin{paso}{10 · Casos históricos y riesgos abiertos}{9:15 – 10:00}{verde}
+\idea
+\begin{itemize}
+  \item PlayStation 3 (2010): Sony usaba siempre el mismo $k$ y se extrajo su clave de firma.
+  \item Android (2013): un fallo del generador dejó billeteras de Bitcoin firmando con el mismo $k$.
+  \item Riesgos que siguen abiertos en nuestra implementación: canal lateral de tiempo y maleabilidad de la firma.
+\end{itemize}
+\decir
+\frase{Esto no es teórico: les pasó a Sony y a billeteras reales de Bitcoin.}
+Al terminar: \frase{Ahora vamos a verlo funcionando. [Persona 3] y [Persona 4] van a usar la aplicación que desplegamos.}
+\end{paso}
+
+%=====================================================================
+\newpage
+\section*{Demostración en vivo}
+\textsf{Personas 3 y 4 · 10:00 – 20:00 · en \texttt{minichain-gacp.onrender.com}}
+
+\subsection*{Por qué este flujo}
+\begin{itemize}
+  \item \textbf{Sin la audiencia:} no depende de que 30 celulares se conecten al Wi-Fi, ni del límite de peticiones por IP del servidor. Todo lo controlan ustedes.
+  \item \textbf{Una transacción real al inicio:} con dos billeteras creadas en sus celulares se muestra el flujo completo (firmar en el celular, verificar en el servidor, minar) y, de paso, que la clave privada nunca sale del teléfono.
+  \item \textbf{Manipular su propia transacción:} el intento de alterar la cadena se hace sobre la transacción que el público acaba de ver nacer. Es más fácil de seguir que una transacción de la simulación.
+  \item \textbf{El giro de la historia:} la parte 1 termina con «la cadena es inalterable»; la parte 2 empieza con «y aun así, a Bob le roban». Es el puente natural entre las dos personas.
+\end{itemize}
+
+\subsection*{Lo que hay en pantalla}
+\begin{itemize}
+  \item \textbf{Encabezado (arriba):} buscador, \ui{Transferir}, \ui{Minar}, la billetera con la que firma el administrador y \ui{Administrador}.
+  \item \textbf{Menú lateral (izquierda):} \ruta{Red} → \ui{Resumen}, \ui{Bloques}, \ui{Transacciones}, \ui{Billeteras}; \ruta{Seguridad} → \ui{Integridad}, \ui{Análisis de firmas}; \ruta{Laboratorio}. Abajo: \ui{Escenario}.
+  \item \textbf{Barra de estado (abajo):} conexión, altura de la cadena, \ui{Pendientes}, la cuenta regresiva \ui{Próximo bloque en N s} y las claves expuestas en rojo.
+\end{itemize}
+
+%=====================================================================
+\newpage
+\section*{Demostración · Parte 1 · La aplicación y por qué no se puede alterar}
+\textsf{Persona 3 habla · Persona 4 maneja el PC · 10:00 – 15:00}
+
+\begin{paso}{1.1 · Qué es la aplicación}{10:00 – 10:45}{ur}
+\hacer
+Mostrar el \ui{Resumen}.
+\decir
+\frase{Esto es un explorador de una blockchain que corre en internet: un servidor en Render y una base de datos en Supabase. Usa la misma curva y la misma firma que Bitcoin, programadas por nosotros desde cero. Hay cinco billeteras de la simulación y las dos nuestras, que creamos en nuestros celulares.}
+Señalar la alerta roja sin explicarla: \frase{Y el sistema nos avisa de algo sobre Bob. Volveremos a eso.}
+\porque
+Situar al público en la pantalla antes de hacer nada. La alerta queda sembrada para la parte 2.
+\end{paso}
+
+\begin{paso}{1.2 · Una transacción de verdad}{10:45 – 12:30}{ur}
+\hacer
+\begin{enumerate}
+  \item Persona 4 abre \ui{Mi billetera} en su celular y muestra el código QR de \ui{Recibir}.
+  \item Persona 3 lo escanea con la cámara de su celular: se abre el envío con el destinatario ya puesto. Escribe \textbf{10} monedas y pulsa \ui{Firmar en este dispositivo y enviar}.
+  \item En el PC: la barra de estado pasa a \ui{Pendientes 1} y aparece \ui{Próximo bloque en N s}. Abrir \ui{Transacciones} para ver la transacción pendiente.
+  \item Cuando se mine (máximo 20 s), ir a \ui{Bloques}, abrir el bloque nuevo y la pestaña \ui{Árbol de Merkle}; elegir nuestra transacción para resaltar su camino.
+\end{enumerate}
+\decir
+\frase{La firma se hizo en mi celular, con mi clave privada, que nunca salió de ahí. El servidor no sabe quién soy: solo comprueba que la firma corresponde a mi clave pública.}
+Mientras esperan el bloque: \frase{Cada 20 segundos el servidor junta las transacciones pendientes en un bloque. Ahí está la cuenta regresiva.}
+Con el árbol abierto: \frase{La raíz de Merkle resume todas las transacciones del bloque en un solo hash. Si cambia una, cambia la raíz.}
+\porque
+Es el diseño de la diapositiva 04 funcionando de punta a punta, y muestra lo que la propuesta prometía: billeteras en las que el servidor no puede gastar.
+\end{paso}
+
+\begin{paso}{1.3 · Cómo se ve un bloque}{12:30 – 13:15}{ur}
+\hacer
+En el mismo bloque, pestaña \ui{Encabezado}: señalar \ui{Lo que se hashea}, el \texttt{prev\_hash} y que el hash empieza con ceros.
+\decir
+\frase{Cada bloque guarda el hash del anterior: eso es la cadena. Y para que el bloque sea aceptado, su hash tiene que empezar con 14 bits en cero. Encontrarlo cuesta unos 16\,000 intentos. Esto es la prueba de trabajo.}
+\porque
+Son las dos piezas que el paso siguiente va a romper: el enlace y la raíz.
+\end{paso}
+
+\begin{paso}{1.4 · Intentar alterar la cadena}{13:15 – 14:45}{ur}
+\hacer
+\begin{enumerate}
+  \item \ui{Integridad} → pestaña \ui{Cadena actual}: la cadena es válida.
+  \item Pestaña \ui{Simular manipulación}. En \ui{Bloque}, el bloque de nuestra transacción; en \ui{Transacción}, la nuestra (de Persona 3 a Persona 4, 10 monedas).
+  \item \ui{Cambio}: «Cambiar el monto de la transacción» → \ui{Aplicar y validar}. Fallan la \textbf{firma} y la \textbf{raíz de Merkle}.
+  \item \ui{Cambio}: «Cambiar el monto, recalcular Merkle y re-minar el bloque» → \ui{Aplicar y validar}. Sigue fallando la \textbf{firma} y ahora también el \textbf{enlace} con el bloque siguiente.
+\end{enumerate}
+\decir
+\frase{Supongamos que quiero cambiar los 10 que acabo de enviar por 1000. La firma era sobre 10, así que ya no corresponde, y la raíz de Merkle tampoco.}
+\frase{Si además recalculo la raíz y vuelvo a minar el bloque, cambia su hash, y el bloque siguiente sigue apuntando al anterior. El validador revisa diez reglas y no se le escapa ninguna.}
+\porque
+Esta simulación trabaja sobre una copia: la cadena real no cambia. Es la diapositiva 09 hecha en vivo.
+\end{paso}
+
+\begin{paso}{1.5 · Entrega a la Persona 4}{14:45 – 15:00}{ur}
+\decir
+\frase{La cadena no se deja modificar. Entonces, ¿cómo es posible que a Bob le hayan robado?}
+\hacer
+Persona 3 pasa a manejar el PC; Persona 4 pasa a hablar.
+\end{paso}
+
+%=====================================================================
+\newpage
+\section*{Demostración · Parte 2 · El ataque y la defensa}
+\textsf{Persona 4 habla · Persona 3 maneja el PC · 15:00 – 20:00}
+
+\begin{paso}{2.1 · La alerta}{15:00 – 15:30}{azul}
+\hacer
+Volver al \ui{Resumen} y pulsar \ui{Analizar} en la alerta roja.
+\decir
+\frase{Nadie entró al computador de Bob. Esta alerta se calculó leyendo la cadena, que es pública. Cualquiera de ustedes podría hacer lo mismo.}
+\end{paso}
+
+\begin{paso}{2.2 · La evidencia}{15:30 – 16:30}{azul}
+\hacer
+En \ui{Análisis de firmas}, pestaña \ui{Reutilización de nonce}: señalar las métricas (\ui{Pares con r repetido}, \ui{Claves expuestas}) y las filas rojas de Bob con el mismo valor de \textbf{r}. Después, señalar las firmas de nuestras dos billeteras.
+\decir
+\frase{La billetera de Bob tiene un generador de números aleatorios defectuoso: solo ocho valores posibles para el nonce. Firmó diez veces, así que por el principio del palomar tuvo que repetir. Mismo nonce, mismo r: aquí están.}
+\frase{En cambio, nuestras billeteras usan RFC 6979 y cada firma tiene un r distinto.}
+\porque
+Une la diapositiva 06 (probabilidad de colisión) con datos reales de la cadena.
+\end{paso}
+
+\begin{paso}{2.3 · La recuperación de la clave}{16:30 – 17:15}{azul}
+\hacer
+En el panel derecho (\ui{Clave de Bob}), recorrer la sección \ui{Recuperación}: el valor de $k$, el de $d$ y la comprobación $d \cdot G = Q$.
+\decir
+\frase{Son exactamente las dos ecuaciones de la diapositiva 03, con números de 77 cifras. Con dos firmas públicas sale el nonce y luego la clave privada. La última línea lo confirma: d por G da la clave pública de Bob.}
+\end{paso}
+
+\begin{paso}{2.4 · El robo}{17:15 – 18:15}{azul}
+\hacer
+En el mismo panel, sección \ui{Explotar}: \ui{Destino de los fondos} = \textbf{Mallory} → \ui{Firmar como Bob y minar}. Señalar el aviso de que la validación sigue pasando y la tabla de saldos (Bob queda en 0).
+\decir
+\frase{Mallory firma una transferencia de todo el saldo de Bob, con la clave de Bob. El validador la acepta: la firma es perfecta, porque está hecha con la clave verdadera. No hay forma de distinguir a Bob de quien tiene su clave.}
+\frase{Lo mismo le pasó a Sony con la PlayStation 3 en 2010, y a billeteras de Bitcoin en Android en 2013.}
+\porque
+Es el momento central: la diapositiva 07 sucediendo en vivo.
+\end{paso}
+
+\begin{paso}{2.5 · La defensa}{18:15 – 19:30}{azul}
+\hacer
+\begin{enumerate}
+  \item Pestaña \ui{Comparar estrategias} → \ui{Ejecutar}. Señalar: con RNG defectuoso hay claves recuperadas; con RFC 6979, \textbf{cero}.
+  \item \ui{Firmar tres mensajes con la misma clave}: los dos mensajes iguales dan el mismo r y la misma firma; el distinto da otro r.
+\end{enumerate}
+\decir
+\frase{La solución es no depender del azar: RFC 6979 calcula el nonce a partir de la clave privada y del mensaje. Misma simulación, misma semilla: cero claves recuperadas.}
+\frase{¿Y si firmo dos veces el mismo mensaje? Sale la misma firma exacta, y las ecuaciones del ataque dan cero igual a cero: no revelan nada.}
+\porque
+Es la diapositiva 08 comprobada sobre la misma cadena.
+\end{paso}
+
+\begin{paso}{2.6 · Cierre}{19:30 – 20:00}{azul}
+\decir
+\frase{La vulnerabilidad no está en ECDSA ni en la cadena, sino en la generación del nonce. Y cambiar la billetera ahora no salva las firmas viejas: si un nonce ya se repitió, hay que mover los fondos a una clave nueva.}
+\hacer
+Pasar a la diapositiva de conclusión.
+\textit{Solo si sobra tiempo:} \ui{Escenario} → Bob con \textbf{RFC 6979} → \ui{Regenerar} (\textbf{sin} marcar eliminar billeteras) → la alerta del \ui{Resumen} desaparece. Tarda entre 10 y 20 segundos: seguir hablando mientras tanto.
+\end{paso}
+
+%=====================================================================
+\section*{Si algo falla}
+
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{5.2cm} L@{}}
+\toprule
+\textbf{Problema} & \textbf{Qué hacer} \\
+\midrule
+La página tarda en cargar & Es el servidor despertando. Esperar un minuto; por eso se abre 15 minutos antes. \\
+El celular no envía la transacción & Hacerla desde el PC: \ui{Transferir} (arriba), de Alice a Carol, 10 monedas. El resto del flujo es igual. \\
+El bloque no se mina & Revisar que la barra diga \ui{Próximo bloque}. Si no, pulsar \ui{Minar} en el encabezado. \\
+Aparece «La sesión de administrador ya no es válida» & Volver a pegar el token en \ui{Administrar}. \\
+No aparece la alerta de Bob & El escenario no tiene a Bob con RNG defectuoso: corregirlo en \ui{Escenario} y regenerar (antes de empezar, nunca durante). \\
+El servidor no responde & Plan B: en un PC con el código, \texttt{python minichain --pausa} cuenta la misma historia por consola, paso a paso. \\
+\bottomrule
+\end{tabularx}
+
+\end{document}
