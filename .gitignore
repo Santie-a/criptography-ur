@@ -14,3 +14,8 @@ docs/informe/*.fls
 docs/informe/*.fdb_latexmk
 docs/informe/*.out
 docs/informe/*.toc
+docs/presentacion/*.aux
+docs/presentacion/*.log
+docs/presentacion/*.fls
+docs/presentacion/*.fdb_latexmk
+docs/presentacion/*.out
