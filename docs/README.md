@@ -16,7 +16,6 @@ Si es la primera vez, léelos en este orden. Cada uno toma entre 10 y 20 minutos
 | 4 | [La vulnerabilidad](04-vulnerabilidad.md) | Por qué repetir el nonce de una firma entrega la clave privada, paso a paso y con números, y cómo se evita. |
 | 5 | [El código](05-codigo.md) | Qué hace cada archivo y cómo se conectan entre sí. |
 | 6 | [La interfaz](06-interfaz.md) | Para qué sirve cada sección y cada página de la aplicación web. |
-| 7 | [Guion para exponer](07-guion-exposicion.md) | Un recorrido de la demostración en vivo, con lo que conviene decir en cada pantalla. |
 
 Para consultar en cualquier momento: el [glosario](glosario.md), con todos los
 términos en una línea cada uno.

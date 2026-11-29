@@ -428,4 +428,4 @@ claves quedan bloqueadas, para empezar la clase con el registro vacío.
 
 ---
 
-Anterior: [5. El código](05-codigo.md) · Siguiente: [7. Guion para exponer](07-guion-exposicion.md)
+Anterior: [5. El código](05-codigo.md) · Índice: [Documentación](README.md)

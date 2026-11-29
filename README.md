@@ -120,7 +120,6 @@ conocimientos previos. Orden de lectura sugerido:
 4. [La vulnerabilidad](docs/04-vulnerabilidad.md): por qué repetir el nonce entrega la clave privada, paso a paso, y la defensa.
 5. [El código](docs/05-codigo.md): qué hace cada archivo.
 6. [La interfaz](docs/06-interfaz.md): el propósito de cada sección y cada página.
-7. [Guion para exponer](docs/07-guion-exposicion.md): recorrido de la demostración en vivo y preguntas frecuentes.
 
 Además: el [glosario](docs/glosario.md), [cómo conectar la UI con la
 simulación](docs/CONECTAR_UI.md), el [despliegue](docs/DESPLIEGUE.md) y el
