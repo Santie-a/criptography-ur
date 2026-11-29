@@ -279,7 +279,7 @@ Bob firma $m = 10$ veces con $b = 3$: como $10 > 8$, la repetición es segura po
 
 \paragraph{Por qué el validador no lo detecta.} La firma falsificada está hecha con la clave verdadera de Bob, así que es matemáticamente correcta. Ninguna regla puede distinguir a Bob de quien conoce su clave; la falla no está en el validador ni en ECDSA, sino en cómo la billetera generó $k$.
 
-\paragraph{Casos reales y variantes.} En 2010 se extrajo la clave de firma de la PlayStation~3, que usaba siempre el mismo $k$~\cite{fail0verflow}. En 2013 se robaron bitcoins de billeteras de Android cuyo generador repetía valores~\cite{android2013}. Bos et~al.~\cite{bos2014} encontraron firmas con nonces repetidos en la cadena real de Bitcoin. Hay dos variantes relacionadas. Si dos claves \emph{distintas} usan el mismo $k$, hay tres incógnitas y dos ecuaciones, pero basta con que se filtre una de las claves para obtener la otra. Si el nonce no se repite pero está sesgado (por ejemplo, sus primeros bits siempre valen cero), la clave se puede recuperar con ataques de retículos a partir de muchas firmas~\cite{howgrave2001,breitner2019}.
+\paragraph{Casos reales y variantes.} En 2010 se extrajo la clave de firma de la PlayStation~3, que usaba siempre el mismo $k$~\cite{fail0verflow}. En 2013 se descubrió que varias billeteras de Bitcoin para Android firmaban transacciones distintas con el mismo $k$, por un fallo del generador de números aleatorios del sistema, lo que dejaba sus fondos expuestos al robo~\cite{android2013}. Bos et~al.~\cite{bos2014} encontraron firmas con nonces repetidos en la cadena real de Bitcoin. Hay dos variantes relacionadas. Si dos claves \emph{distintas} usan el mismo $k$, hay tres incógnitas y dos ecuaciones, pero basta con que se filtre una de las claves para obtener la otra. Si el nonce no se repite pero está sesgado (por ejemplo, sus primeros bits siempre valen cero), la clave se puede recuperar con ataques de retículos a partir de muchas firmas~\cite{howgrave2001,breitner2019}.
 
 \subsection{Mitigaciones del ataque}
 
@@ -328,7 +328,7 @@ Duplicar la última transacción de un bloque & \code{seq} & Ver el párrafo sig
 \textbf{Riesgo} & \textbf{Estado} & \textbf{Detalle y posible mitigación} \\
 \midrule
 Canal lateral de tiempo & Abierto & Double-and-add suma solo cuando el bit de $k$ vale 1, y los enteros de Python no son de tiempo constante. Midiendo tiempos se podría filtrar información sobre $k$. Mitigación: escalera de Montgomery~\cite{joye2002} o una biblioteca de tiempo constante. \\
-Maleabilidad de la firma & Abierto & $(r, s)$ y $(r, n-s)$ son ambas válidas, así que un tercero puede cambiar el \code{txid} sin invalidar la transacción. El \code{seq} impide que se ejecute dos veces. Mitigación: exigir \emph{low-s}~\cite{bip146}. \\
+Maleabilidad de la firma & Abierto & $(r, s)$ y $(r, n-s)$ son ambas válidas, así que un tercero puede cambiar el \code{txid} sin invalidar la transacción. El \code{seq} impide que se ejecute dos veces. Mitigación: exigir \emph{low-s}, como hace Bitcoin en su política de retransmisión~\cite{bip146}. \\
 Claves derivadas de una semilla & Intencional & Solo en la simulación, para que sea reproducible. Con la semilla se reconstruyen todas las claves. \\
 Nonce aleatorio & Depende del sistema & La estrategia aleatoria es segura solo si el generador del sistema operativo lo es; RFC~6979 elimina esa dependencia. \\
 Direcciones sin código de verificación & Aceptado & 20 bytes de SHA-256 dan unos 80 bits de resistencia a colisiones, suficiente; pero un error de tipeo envía a otra dirección. Mitigación: Base58Check o Bech32. \\
@@ -372,13 +372,13 @@ Ataque de mayoría & Fuera de alcance & Un solo nodo. \\
 \bibitem{nakamoto} S.~Nakamoto. \emph{Bitcoin: A Peer-to-Peer Electronic Cash System}. 2008.
 \bibitem{fail0verflow} fail0verflow. \emph{Console Hacking 2010: PS3 Epic Fail}. 27th Chaos Communication Congress (27C3), 2010.
 \bibitem{android2013} Bitcoin.org. \emph{Android Security Vulnerability}. Alerta del 11 de agosto de 2013.
-\bibitem{bos2014} J.~W.~Bos, J.~A.~Halderman, N.~Heninger, J.~Moore, M.~Naehrig y E.~Wustrow. Elliptic Curve Cryptography in Practice. En \emph{Financial Cryptography and Data Security (FC 2014)}, LNCS 8437, Springer, 2014.
-\bibitem{howgrave2001} N.~Howgrave-Graham y N.~P.~Smart. Lattice Attacks on Digital Signature Schemes. \emph{Designs, Codes and Cryptography}, 23(3), 2001.
-\bibitem{breitner2019} J.~Breitner y N.~Heninger. Biased Nonce Sense: Lattice Attacks against Weak ECDSA Signatures in Cryptocurrencies. En \emph{Financial Cryptography and Data Security (FC 2019)}, Springer, 2019.
+\bibitem{bos2014} J.~W.~Bos, J.~A.~Halderman, N.~Heninger, J.~Moore, M.~Naehrig y E.~Wustrow. Elliptic Curve Cryptography in Practice. En \emph{Financial Cryptography and Data Security (FC 2014)}, LNCS 8437, pp.~157--175, Springer, 2014.
+\bibitem{howgrave2001} N.~Howgrave-Graham y N.~P.~Smart. Lattice Attacks on Digital Signature Schemes. \emph{Designs, Codes and Cryptography}, 23(3):283--290, 2001.
+\bibitem{breitner2019} J.~Breitner y N.~Heninger. Biased Nonce Sense: Lattice Attacks against Weak ECDSA Signatures in Cryptocurrencies. En \emph{Financial Cryptography and Data Security (FC 2019)}, Springer, 2019. doi:10.1007/978-3-030-32101-7\_1.
 \bibitem{rfc8032} S.~Josefsson e I.~Liusvaara. \emph{RFC 8032: Edwards-Curve Digital Signature Algorithm (EdDSA)}. IETF, 2017.
-\bibitem{joye2002} M.~Joye y S.-M.~Yen. The Montgomery Powering Ladder. En \emph{Cryptographic Hardware and Embedded Systems (CHES 2002)}, LNCS 2523, Springer, 2002.
+\bibitem{joye2002} M.~Joye y S.-M.~Yen. The Montgomery Powering Ladder. En \emph{Cryptographic Hardware and Embedded Systems (CHES 2002)}, LNCS 2523, pp.~291--302, Springer, 2003.
 \bibitem{bip146} J.~Lau y P.~Wuille. \emph{BIP 146: Dealing with signature encoding malleability}. 2016.
-\bibitem{cve2012} CVE-2012-2459. Vulnerabilidad de bloques mutados por transacciones duplicadas en el árbol de Merkle de Bitcoin. 2012.
+\bibitem{cve2012} L.~Dashjr. \emph{Full Disclosure: CVE-2012-2459 (block merkle calculation exploit)}. Lista de correo bitcoin-development, 22 de agosto de 2012.
 \bibitem{hmv2004} D.~Hankerson, A.~Menezes y S.~Vanstone. \emph{Guide to Elliptic Curve Cryptography}. Springer, 2004.
 \end{thebibliography}
 
